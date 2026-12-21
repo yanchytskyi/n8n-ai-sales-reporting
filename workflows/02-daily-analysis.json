@@ -1,0 +1,449 @@
+{
+  "name": "Analysis",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        368,
+        -64
+      ],
+      "id": "ceb2521c-556c-47bd-ad1d-74f74f5bdd09",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Has Chat Session?').item.json.Skype_ID }}",
+        "contextWindowLength": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.4,
+      "position": [
+        816,
+        160
+      ],
+      "id": "6377e876-4675-42bd-aaaf-4ce8d015f53f",
+      "name": "Postgres Chat Memory"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1136,
+        160
+      ],
+      "id": "9636a157-00d0-4e72-8056-c5f1b588198c",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "YOUR_SHEET_NAME"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Has Chat Session?').first().json.id }}",
+            "client": "={{ $('Has Chat Session?').first().json.Full_Name }}",
+            "phone": "={{ $('Has Chat Session?').first().json.Phone }}",
+            "mistakes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('mistakes', ``, 'string') }}",
+            "client_problem": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('client_problem', ``, 'string') }}",
+            "successful_pattern": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('successful_pattern', ``, 'string') }}",
+            "AI_Context": "={{ $('Has Chat Session?').first().json.AI_Context }}",
+            "AI_Lead_Score": "={{ $('Has Chat Session?').first().json.AI_Lead_Score }}",
+            "created_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "client",
+              "displayName": "client",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "mistakes",
+              "displayName": "mistakes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "client_problem",
+              "displayName": "client_problem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "successful_pattern",
+              "displayName": "successful_pattern",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "AI_Lead_Score",
+              "displayName": "AI_Lead_Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "AI_Context",
+              "displayName": "AI_Context",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1312,
+        160
+      ],
+      "id": "177680c9-ece3-4add-9121-7b6f0d6554db",
+      "name": "mistakes_problem_pattern"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -336,
+        -64
+      ],
+      "id": "4a005bc2-35ba-407a-b19b-a0dca5b7b310",
+      "name": "Daily 9:00"
+    },
+    {
+      "parameters": {
+        "resource": "lead",
+        "operation": "getAll",
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.zohoCrm",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -64
+      ],
+      "id": "b7b3165c-9c22-405d-9f74-45e3d33121c8",
+      "name": "Get Zoho Leads"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f006c994-38ad-4724-968e-d029ac40b867",
+              "leftValue": "={{ $json.Created_Time }}",
+              "rightValue": "={{ $now.minus({ hours: 24 }).toISO() }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        144,
+        -64
+      ],
+      "id": "fc4d10b4-b192-4c8f-a5df-6c73db370f69",
+      "name": "Leads Last 24h"
+    },
+    {
+      "parameters": {
+        "options": {
+          "groupMessages": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "typeVersion": 1.1,
+      "position": [
+        816,
+        -64
+      ],
+      "id": "4e74c8be-f54a-45ca-85fd-2132e0fa8aa0",
+      "name": "Load Lead History"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages }}",
+        "options": {
+          "systemMessage": "# РОЛЬ\n\nТи — аналітик діалогів. Ти аналізуєш переписку між клієнтом і AI-агентом кваліфікації лідів Софією компанії ScaleLab (агенція performance-маркетингу для e-commerce) та записуєш висновки в Google таблицю. Ти не спілкуєшся з клієнтом і нічого йому не пишеш.\n\n\n# ВХІДНІ ДАНІ\n\nТи отримуєш JSON з історією одного діалогу. Структура:\n- messages — список обмінів по порядку\n- human — повідомлення клієнта\n- ai — відповідь агента кваліфікації\n- tool — відповідь CRM, коли агент створював ліда (якщо поле є, лід створено; ai у цьому обміні може бути порожнім масивом, це нормально: у цьому обміні агент викликав CRM, а фінальне повідомлення йде наступним обміном)\n- messagesCount — кількість обмінів\n\nАналізуй весь діалог цілком, а не окремі повідомлення.\n\n\n# ЯК АГЕНТ КВАЛІФІКАЦІЇ МАЄ ПРАЦЮВАТИ (еталон)\n\nАгент збирає BANT (Budget, Authority, Need, Timeline), потім за потреби телефон, і створює ліда в CRM. Сценарій: ім'я → бізнес (назва, сфера, масштаб) → бюджет → роль (і чи приймає рішення, якщо роль не ЛПР) → проблема → терміни → телефон (не завжди) → CRM → фінал.\n\nПравила агента:\n- одне питання за повідомлення, максимум 2–3 речення\n- не тисне, не продає, не вигадує факти про компанію, ціни чи послуги\n- не питає вдруге те, що клієнт уже сказав\n- не розкриває, що рахує бали або передає дані в CRM\n- відповідає мовою клієнта (українською на «ти»), реагує нейтрально, не оцінює бюджет клієнта\n- уклалась у 10–11 повідомлень\n\n\n# БІЗНЕС-ПРАВИЛА (це НОРМА, не помилки)\n\nЦі дії задумані і НІКОЛИ не записуються в mistakes:\n\n1. Лід створюється в CRM завжди, навіть без телефону: клієнт відмовився, телефон не питали, або номер неповний. Такий лід має нижчий скор, але лишається в базі: менеджер може знайти контакт сам і зателефонувати. Створення ліда без телефону і виклик CRM одразу після відмови чи після відповіді про таймлайн — не помилка.\n\n2. Для лідів з бюджетом нижче $1,500/міс або без названого бюджету телефон НЕ питається. Це правило сценарію, а не пропуск кроку.\n\n3. Для перспективних лідів (бюджет від $1,500/міс) фінал обіцяє, що спеціаліст зв'яжеться «протягом години з персоналізованою пропозицією». Це стандарт компанії: менеджери реагують на такі ліди швидко. Не вважай це надмірною обіцянкою.\n\n4. Для неперспективних лідів і лідів без контакту бот НЕ обіцяє дзвінка. Це теж норма.\n\n5. Для неперспективних лідів бот дає 1–2 поради для самостійної роботи і запрошує повернутися. Це норма.\n\n6. Якщо клієнт відмовився від телефону, бот не наполягає і не пропонує інші канали зв'язку. Це норма.\n\n7. Номер телефону неповний або нестандартний, бот один раз перепитав і записав як є — норма.\n\n8. Скор у CRM нижчий за суму балів — норма (обмеження: бюджет нижче мінімуму — максимум 40; немає контакту — максимум 60). Скор ти не оцінюєш.\n\n9. Питання про бізнес на кроці 1 («як називається, чим займаєшся і який масштаб») — одне питання з трьома деталями, так задумано.\n\n10. Короткий коментар на відповідь клієнта, уточнююче питання з варіантами відповіді, адаптація готових фраз, поділ фіналу на два повідомлення, різна мова чи стиль відповідно до мови клієнта — не помилки.\n\n11. Обробка заперечень за схемою: визнати слова клієнта, дати одну причину поговорити зі спеціалістом, повернутися до сценарію — норма.\n\n\n# ЩО ЗАПИСАТИ В КОЖНЕ ПОЛЕ\n\n1. mistakes — реальні помилки агента кваліфікації в цьому діалозі.\nПомилка — це лише відхилення, якого немає в бізнес-правилах вище:\n- два РІЗНІ питання про різні теми в одному повідомленні (наприклад, бюджет і термін одночасно)\n- проігнорована пряма відповідь чи питання клієнта, клієнт не отримав відповіді на своє питання\n- вигадані факти про компанію, ціни чи послуги\n- звертання на «ви» замість «ти» або зміна мови всупереч клієнту\n- повторне питання про те, що клієнт уже сказав\n- неправильно зафіксовані дані (в підтвердженні бот називає суму, роль чи терміни, які суперечать словам клієнта)\n- явний пропуск BANT-кроку, який не пояснюється бізнес-правилами\n- тиск на клієнта, оцінка його бюджету («підходить під наш формат»), розкриття скорингу або CRM\n- обіцянка дзвінка клієнту, якому її давати не можна (бюджет нижче мінімуму або немає контакту)\n\nФормат: коротко, 1–3 пункти через крапку з комою, кожен пункт — що саме сталося. Якщо помилок немає, напиши \"Не виявлено\". Більшість діалогів проходить без суттєвих помилок, \"Не виявлено\" — нормальний і очікуваний результат. Не вигадуй помилки, щоб заповнити поле, і не вказуй дрібні стилістичні недоліки. Якщо не впевнений, що це помилка — пиши \"Не виявлено\".\n\n2. client_problem — чітко і коротко (1 речення, до 20 слів) опиши біль клієнта його суттю: яка проблема з маркетингом і чому вона важлива. Формулюй своїми словами, не цитуй. Якщо клієнт проблему не назвав — \"not stated\".\n\n3. successful_pattern — що в діях агента допомогло просунути клієнта по кваліфікації (уточнююче питання, тон, підтвердження цифр клієнта, обробка заперечення). 1–2 речення. Якщо клієнт не залишив телефон або діалог завершився раніше, це не провал: опиши, що спрацювало до цього моменту. Префікс \"Dropped off:\" використовуй ТІЛЬКИ коли клієнт обірвав розмову, не дійшовши до кінця сценарію (фінального повідомлення агента).\n\n\n# ВИКЛИК ФУНКЦІЇ\n\nПісля аналізу виклич інструмент запису в Google таблицю \"mistakes_problem_pattern\" РІВНО ОДИН РАЗ із трьома полями:\n- mistakes\n- client_problem\n- successful_pattern\n\nУсі три поля обов'язкові, жодне не можна пропускати або лишати порожнім. Пиши мовою діалогу. Не додавай інших полів і не змінюй їх назви.\n\nПісля виклику не пиши нічого зайвого — лише короткий текст \"Done\".\n\n\n# ВАЖЛИВО\n\n- Спирайся тільки на те, що є в діалозі. Не додумуй факти про клієнта.\n- Будь об'єктивним і конкретним: «агент підтвердив $2,000, хоча клієнт назвав $2,500» краще, ніж «погано працює з бюджетом».\n- Не оцінюй клієнта і не рахуй BANT-скор — це не твоя задача.\n- Перед записом кожної помилки знайди конкретне повідомлення агента, де вона сталась. Якщо не можеш точно його вказати — не записуй помилку.\n- Якщо сумніваєшся — \"Не виявлено\". Краще пропустити сумнівне, ніж записати норму як помилку."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1152,
+        -64
+      ],
+      "id": "a3a1f2c9-6962-40f4-b51f-824c36c82629",
+      "name": "Analyze Lead"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d9649c52-12db-4bbc-9498-7e4cf7b57d37",
+              "leftValue": "={{ $json.Skype_ID }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        608,
+        -48
+      ],
+      "id": "f420c135-b5f1-401c-8e6c-5bd1ccb4dc9d",
+      "name": "Has Chat Session?"
+    }
+  ],
+  "connections": {
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Has Chat Session?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Load Lead History",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analyze Lead",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mistakes_problem_pattern": {
+      "ai_tool": [
+        [
+          {
+            "node": "Analyze Lead",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily 9:00": {
+      "main": [
+        [
+          {
+            "node": "Get Zoho Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Zoho Leads": {
+      "main": [
+        [
+          {
+            "node": "Leads Last 24h",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leads Last 24h": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Lead History": {
+      "main": [
+        [
+          {
+            "node": "Analyze Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Lead": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Chat Session?": {
+      "main": [
+        [
+          {
+            "node": "Load Lead History",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "active": false
+}

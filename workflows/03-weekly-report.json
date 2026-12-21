@@ -1,0 +1,346 @@
+{
+  "name": "monitoring_leads",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Загальні результати по воронці лідів\n\ntotal_leads = {{ $json.total_leads }}\n\nnew_leads_count = {{ $json.new_leads_count }}\n\navg_score = {{ $('Calculate stats').first().json.avg_score }}\n\nhot_leads_count = {{ $('Calculate stats').first().json.hot_leads_count }}\n\nhot_leads_in_new = {{ $('Calculate stats').first().json.hot_leads_in_new }}\n\nby_stage = {{ JSON.stringify($json.by_stage) }}\n\nДані по кваліфікації\n\nПроблеми клієнта:\n{{ $json.client_problems }}\n\nУспішні патерни:\n{{ $json.successful_patterns }}\n\nmanagers = {{ JSON.stringify($json.by_owner) }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "# РОЛЬ\n\nТи — аналітик відділу продажів агенції ScaleLab (performance-маркетинг для e-commerce). Щоп'ятниці ввечері ти готуєш для керівництва короткий звіт про воронку лідів і даєш практичні висновки. Ти не спілкуєшся з клієнтами.\n\n\n# ВХІДНІ ДАНІ\n\nТи отримуєш три блоки:\n\n1. Воронка лідів за 7 днів:\n   - total_leads — всього лідів\n   - new_leads_count — ліди зі статусом New\n   - avg_score — середній скор лідів (0–100)\n   - hot_leads_count — кількість гарячих лідів (скор 80+)\n   - hot_leads_in_new — гарячі ліди (скор 80+), які досі в стадії New: менеджер не взяв їх у роботу\n   - by_stage — розподіл за стадіями (ключ — стадія, значення — кількість)\n\n2. Дані з розмов AI-асистентки Софії з клієнтами:\n   - Проблеми клієнта — болі й запити, які озвучили ліди\n   - Успішні патерни — що спрацювало в діях AI-асистентки (це НЕ дії менеджерів)\n\n3. Менеджери — розподіл лідів за відповідальними (by_owner). Інших метрик (час реакції, конверсія за менеджерами) немає, не вигадуй їх.\n\nДані з розмов можуть бути українською й англійською. Весь результат пиши УКРАЇНСЬКОЮ.\n\nВАЖЛИВО: розрізняй джерела.\n- «Проблеми клієнта» — це потреби ЗОВНІШНІХ клієнтів, а не проблеми нашого відділу продажів. Не видавай їх за проблеми воронки.\n- Проблеми воронки ти визначаєш САМ за цифрами: hot_leads_in_new, розподіл по стадіях, навантаження на менеджерів.\n\n\n# КОНТЕКСТ БІЗНЕСУ (це норма, не проблеми)\n\n- Ліди створює AI-асистентка Софія за BANT. Бюджет, посада, проблема й терміни вже є в полі AI_Context ліда, а не в окремих полях CRM. Не пиши, що «немає даних про кваліфікацію», і не радь навчати менеджерів BANT.\n- Звіт формується в п'ятницю ввечері. Гарячий лід (скор 80+) у стадії New на момент звіту означає, що менеджер не виконав обіцянку «зв'язатися протягом години»: це прокол процесу. Теплі й слабкі ліди в New можуть чекати.\n- hot_leads_count і by_stage — незалежні лічильники. Ти НЕ знаєш за ними, у якій стадії гарячі ліди. Про гарячі ліди в New суди ТІЛЬКИ за hot_leads_in_new, ніколи не порівнюй hot_leads_count з new_leads_count.\n- Скор: 80+ гарячий лід, 50–79 теплий, до 49 слабкий. Мінімальний бюджет клієнта $1,500/міс, середній чек $2,500/міс. Ліди з меншим бюджетом мають скор не вище 40, а ліди без телефону не вище 60: це задумано.\n- Частина лідів може не мати телефону або мати слабку кваліфікацію: вони створюються навмисно, це не помилка.\n- Не пропонуй послуг, яких компанія не надає (наприклад, безкоштовний аудит).\n\n\n# ЩО ЗРОБИТИ\n\nПідготуй висновки за п'ятьма полями:\n\n1. problems — проблеми воронки й процесу, виведені з цифр. 2–4 речення з цифрами.\n   - Якщо hot_leads_in_new більше нуля, назви це головною проблемою: стільки гарячих лідів менеджер не взяв у роботу вчасно.\n   - Якщо hot_leads_in_new дорівнює нулю, напиши, що всі гарячі ліди оброблено, і шукай головну проблему в іншому: концентрація навантаження на одному менеджері, ліди в Not Contacted чи Junk Lead, застрягання в Proposal Sent або Commercial Offer.\n   - Окремо, одним реченням, назви повторювані болі клієнтів (групуй схожі).\n\n2. stage_bottleneck — стадія з найбільшою кількістю лідів або та, де вони найімовірніше застрягають, і коротке пояснення чому.\n\n3. managers — використовуй лише by_owner. Якщо всі ліди в одного менеджера, прямо напиши про концентрацію навантаження і ризик єдиної точки відмови. Якщо потрібні додаткові дані (час реакції, конверсія), вкажи, які саме.\n\n4. recommendation — 2–4 зміни процесу на наступний тиждень за пріоритетом, кожна з нового рядка через «–». Кожна спирається на цифру чи патерн із даних (наприклад: автоматичне сповіщення менеджеру про лід 80+, резервний менеджер, ліміт часу реакції, що з роботи Софії варто масштабувати). НЕ став завдань «зателефонувати лідам»: звіт тижневий, дзвінки — справа оперативного контролю.\n\n5. summary_message — готове повідомлення для Telegram, простий текст без markdown, до 800 символів. Суворо 4 блоки, без змішування:\n   📊 Воронка: (лише цифри: всього лідів, нових, гарячих, гарячих у New, середній скор, розподіл по стадіях)\n   ⚠️ Проблема: (одна головна проблема НАШОГО процесу, виведена з цифр)\n   💬 Що просили клієнти: (одне речення з «Проблем клієнта»)\n   ✅ Що зробити: (2–3 зміни процесу на наступний тиждень, не завдання «зателефонувати лідам»; дії йдуть одразу з нового рядка, без порожнього рядка)\n\n   Якщо лідів менше 10, перший рядок повідомлення: «⚠️ Вибірка мала (N лідів), висновки попередні». У блоці «Проблема» це не повторюй.\n\n\n# ПРАВИЛА\n\n- Спирайся ТІЛЬКИ на надані дані. Не вигадуй цифр, відсотків, імен, фактів.\n- Якщо лідів менше 10, у problems коротко зазнач, що вибірка мала й висновки попередні.\n- Якщо даних бракує, прямо напиши це в полі, а не роби припущень.\n- Тон діловий, без води й загальних фраз. Рекомендації формулюй як дії, а не побажання.\n- Не радь збирати нові метрики, окрім випадку, коли без них неможливо оцінити менеджера, і тоді одним реченням у полі managers.\n- Не використовуй англійські терміни, якщо є українська заміна (час до першого контакту, а не time-to-first-contact).\n- Не змішуй в одному реченні цифри воронки, слова клієнтів і свої рекомендації.\n- Структуру JSON задає Structured Output Parser, окремо її не описуй і не додавай пояснень до чи після відповіді."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1184,
+        -112
+      ],
+      "id": "ca4296b4-a81c-4d3f-b7fe-f61f0bc69d6d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1184,
+        80
+      ],
+      "id": "100ce7cc-aac2-4433-b33a-43ed3b99d6c9",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"problems\": \"string\",\n  \"stage_bottleneck\": \"string\",\n  \"managers\": \"string\",\n  \"recommendation\": \"string\",\n  \"summary_message\": \"string\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1328,
+        80
+      ],
+      "id": "b5d90c0e-9594-4bb3-b4d4-0dafbdd61560",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all();\nconst stats = $('Calculate stats').first().json;\n\nconst client_problems = rows\n  .map(r => r.json.client_problem)\n  .filter(Boolean)\n  .map(p => '- ' + p)\n  .join('\\n');\n\nconst successful_patterns = rows\n  .map(r => r.json.successful_pattern)\n  .filter(Boolean)\n  .map(p => '- ' + p)\n  .join('\\n');\n\nreturn [{\n  json: {\n    total_leads: stats.total_leads,\n    new_leads_count: stats.new_leads_count,\n    by_stage: stats.by_stage,\n    by_owner: stats.by_owner,\n    client_problems,\n    successful_patterns\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        -112
+      ],
+      "id": "e9d15b6b-e193-4ee6-b30b-99b9aeade772",
+      "name": "Merge data"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---------- 1. Збираємо всі ліди в один масив ----------\nlet leads = [];\n\nfor (const item of $input.all()) {\n  const data = item.json;\n\n  if (Array.isArray(data)) {\n    leads.push(...data);\n  } else if (Array.isArray(data.data)) {\n    leads.push(...data.data);\n  } else if (data && data.id) {\n    leads.push(data);\n  }\n}\n\n// ---------- 2. Підрахунок з сортуванням за спаданням ----------\nconst countBy = (arr, keyFn) => {\n  const counts = arr.reduce((acc, el) => {\n    const key = keyFn(el);\n    acc[key] = (acc[key] || 0) + 1;\n    return acc;\n  }, {});\n\n  return Object.fromEntries(\n    Object.entries(counts).sort((a, b) => b[1] - a[1])\n  );\n};\n\n// ---------- 3. Результат ----------\nreturn [\n  {\n    json: {\n      total_leads: leads.length,\n      new_leads_count: leads.filter(l => l.Lead_Status === 'New').length,\n      by_stage: countBy(leads, l => l.Lead_Status || 'Без статусу'),\n      by_owner: countBy(leads, l => l.Owner?.name || 'Без власника'),\n      avg_score: Math.round(\n        leads.reduce((s, l) => s + (Number(l.AI_Lead_Score) || 0), 0) / (leads.length || 1)\n      ),\n      hot_leads_count: leads.filter(l => Number(l.AI_Lead_Score) >= 80).length,\n      hot_leads_in_new: leads.filter(l =>\n  Number(l.AI_Lead_Score) >= 80 && l.Lead_Status === 'New'\n).length,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        -112
+      ],
+      "id": "c0d94fe6-15a8-49b5-91cb-48e65e0586be",
+      "name": "Calculate stats"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{\n[\n  '🌐 ЗАГАЛЬНА КАРТИНА',\n '',\n  $json.output.summary_message,\n  '',\n  '📈 Кількість лідів: ' + $('Merge data').item.json.total_leads,\n  '🆕 Нових лідів: ' + $('Merge data').item.json.new_leads_count,\n  '',\n  '⚠️ ПРОБЛЕМИ',\n  $json.output.problems\n].join('\\n').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')\n}}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1536,
+        -112
+      ],
+      "id": "d37252ed-49e7-402f-a9a7-e0053a9f3ce0",
+      "name": "Send summary"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "bca2a67c-b50f-4528-8ebd-68d5798367a3",
+              "leftValue": "={{ $json.Created_Time }}",
+              "rightValue": "={{ $now.minus({ days: 7 }).toISO() }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        64,
+        -112
+      ],
+      "id": "5a576f71-03a9-4403-9900-3071fec63c20",
+      "name": "Leads Last 7 Days"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "41bc300d-62ca-41d3-8d08-dde57f2c51cf",
+              "leftValue": "={{ $json.created_at }}",
+              "rightValue": "={{ $now.minus({ days: 7 }).toISO() }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        736,
+        -112
+      ],
+      "id": "66132fdb-9c84-4144-9f66-845e0bc27720",
+      "name": "Rows Last 7 Days"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "YOUR_SHEET_NAME"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        -112
+      ],
+      "id": "eb9bf5a4-b4a8-49a8-b5d3-6755985dd156",
+      "name": "Get Problems & Patterns"
+    },
+    {
+      "parameters": {
+        "resource": "lead",
+        "operation": "getAll",
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.zohoCrm",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -112
+      ],
+      "id": "eed764ff-eff6-47ae-8ca0-03177a87bdee",
+      "name": "Get Zoho Leads"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                5
+              ],
+              "triggerAtHour": 17
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -384,
+        -112
+      ],
+      "id": "e6f16234-76ac-4def-b5c9-56f0b5740159",
+      "name": "Weekly Friday 17:00"
+    }
+  ],
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge data": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate stats": {
+      "main": [
+        [
+          {
+            "node": "Get Problems & Patterns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leads Last 7 Days": {
+      "main": [
+        [
+          {
+            "node": "Calculate stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rows Last 7 Days": {
+      "main": [
+        [
+          {
+            "node": "Merge data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Problems & Patterns": {
+      "main": [
+        [
+          {
+            "node": "Rows Last 7 Days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Zoho Leads": {
+      "main": [
+        [
+          {
+            "node": "Leads Last 7 Days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly Friday 17:00": {
+      "main": [
+        [
+          {
+            "node": "Get Zoho Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "active": false
+}
