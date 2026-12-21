@@ -1,5 +1,7 @@
 # AI lead qualification and weekly sales reporting
 
+![Project overview — Sales operations](docs/sales-cover.png)
+
 Three n8n workflows qualify inbound leads for a marketing agency, analyze sales conversations and send a weekly pipeline report to Telegram.
 
 [Watch the video walkthrough on Loom](https://www.loom.com/share/90b3e6b871ae4895b96c28dd37eb0c54)
