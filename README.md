@@ -10,6 +10,12 @@ Three n8n workflows qualify inbound leads for a marketing agency, analyze sales 
 
 **Tools** · n8n · OpenAI · Zoho CRM · PostgreSQL · Google Sheets · JavaScript · Telegram
 
+## AI Agent Skill
+
+Use the BANT rubric to score inbound chats, review missed sales questions and draft a weekly Telegram brief. The Agensi edition includes three editable n8n workflows, a local calculator and a worked demo. Try the demo with fictional records before connecting your own services.
+
+[![Get the Skill on Agensi](https://img.shields.io/badge/Get%20the%20Skill%20on%20Agensi-166534?style=for-the-badge)](https://www.agensi.io/skills/bant-lead-scoring-weekly-sales-reports-for-n8n)
+
 ## Example lead
 
 | Lead | Monthly ad budget | Start | Score | Zoho stage |
